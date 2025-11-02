@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  db:
+    image: mongo:7
+    container_name: leetcode-mongo
+    restart: unless-stopped
+    volumes:
+      - mongodata:/data/db
+    ports:
+      - "27017:27017"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: leetcode-backend
+    environment:
+      - MONGO_URL=mongodb://db:27017/leetcode
+      - PORT=4000
+      - SEED_ON_START=true
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: leetcode-frontend
+    environment:
+      - NEXT_PUBLIC_API_BASE=/api
+    depends_on:
+      - backend
+
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    container_name: leetcode-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  mongodata:

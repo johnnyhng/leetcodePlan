@@ -1,0 +1,65 @@
+from flask import Blueprint, jsonify, request
+from . import models
+from .data.pools import TOPIC_POOLS
+
+api_bp = Blueprint('api', __name__)
+
+@api_bp.route("/healthz", methods=["GET"])
+def health_check():
+    """Health check endpoint."""
+    return jsonify({"status": "ok"}), 200
+
+@api_bp.route("/schedule", methods=["GET"])
+def get_schedule():
+    """Returns the full 76-day study schedule."""
+    schedule = models.get_full_schedule()
+    if not schedule:
+        return jsonify({"error": "Schedule not found or not seeded yet."}), 404
+    return jsonify(schedule)
+
+@api_bp.route("/topics", methods=["GET"])
+def get_topics():
+    """Returns a list of topics with their day counts."""
+    # The TOPIC_POOLS is the source of truth for topic metadata
+    topics_list = [
+        {"topic": t["topic"], "days": t["days"], "problemCount": len(t["problems"])}
+        for t in TOPIC_POOLS
+    ]
+    return jsonify(topics_list)
+
+@api_bp.route("/progress", methods=["GET"])
+def get_progress():
+    """
+    Gets progress for a given user.
+    Expects a userId query parameter (e.g., /api/progress?userId=local)
+    """
+    user_id = request.args.get("userId")
+    if not user_id:
+        return jsonify({"error": "userId parameter is required"}), 400
+    
+    progress = models.get_user_progress(user_id)
+    return jsonify(progress)
+
+@api_bp.route("/progress", methods=["POST"])
+def save_progress():
+    """
+    Saves or updates a user's progress.
+    Expects JSON body: { "userId": "local", "done": [{ "globalDay": 1, "problemId": 26 }] }
+    """
+    data = request.get_json()
+    if not data or "userId" not in data or "done" not in data:
+        return jsonify({"error": "Invalid request body"}), 400
+
+    user_id = data["userId"]
+    done_updates = data["done"]
+
+    if not isinstance(done_updates, list):
+        return jsonify({"error": "'done' must be an array"}), 400
+
+    success = models.update_user_progress(user_id, done_updates)
+
+    if success:
+        return jsonify({"status": "success"}), 200
+    else:
+        # This case is unlikely with upsert=True, but good practice
+        return jsonify({"error": "Failed to update progress"}), 500
