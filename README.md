@@ -61,7 +61,9 @@ This is a local, containerized web application for a 76-day LeetCode study plan.
 ## Makefile Commands
 
 - `make up`: Build and start all services.
-- `make down`: Stop all running services.
+- `make down`: Stop and remove all services and networks.
+- `make start`: Start the services in the background (does not rebuild).
+- `make stop`: Stop the running services without removing them.
 - `make logs`: Tail the logs from all services.
 - `make ps`: Check the status of the services.
 - `make reset`: Stop the services and remove all data volumes (useful for a clean restart or after updating the problem pools).

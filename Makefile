@@ -17,8 +17,20 @@ up:
 # Bring down the application
 .PHONY: down
 down:
-	@echo "Stopping services..."
+	@echo "Stopping and removing services..."
 	docker-compose down
+
+# Start services without rebuilding
+.PHONY: start
+start:
+	@echo "Starting services..."
+	docker-compose up -d
+
+# Stop services
+.PHONY: stop
+stop:
+	@echo "Stopping services..."
+	docker-compose stop
 
 # View logs
 .PHONY: logs
