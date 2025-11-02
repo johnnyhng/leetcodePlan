@@ -38,10 +38,10 @@ This is a local, containerized web application for a 76-day LeetCode study plan.
     cd leetcode-plan
     ```
 
-2.  **Environment Variables (Optional):**
-    The project includes a default `.env` file. If you need to make local changes, you can copy it:
+2.  **Environment Variables:**
+    Create a `.env` file by copying the example file. The default values are suitable for the local Docker setup.
     ```bash
-    cp .env .env.local
+    cp .env.example .env
     ```
 
 3.  **Update Problem Pools (Important):**
