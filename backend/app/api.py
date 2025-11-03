@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from . import models
+from . import notes as notes_model
 from .data.pools import TOPIC_POOLS
 
 api_bp = Blueprint('api', __name__)
@@ -63,3 +64,31 @@ def save_progress():
     else:
         # This case is unlikely with upsert=True, but good practice
         return jsonify({"error": "Failed to update progress"}), 500
+
+@api_bp.route("/notes/<int:day>", methods=["GET"])
+def get_note(day):
+    """Gets a note for a specific day."""
+    note = notes_model.get_note_by_day(day)
+    if not note:
+        return jsonify({"error": "Note not found"}), 404
+    return jsonify(note)
+
+@api_bp.route("/notes", methods=["POST"])
+def save_note():
+    """
+    Saves or updates a note.
+    Expects JSON body: { "day": 1, "html_content": "<h1>Hello</h1>" }
+    """
+    data = request.get_json()
+    if not data or "day" not in data or "html_content" not in data:
+        return jsonify({"error": "Invalid request body"}), 400
+
+    day = data["day"]
+    html_content = data["html_content"]
+
+    success = notes_model.save_note(day, html_content)
+
+    if success:
+        return jsonify({"status": "success"}), 200
+    else:
+        return jsonify({"error": "Failed to save note"}), 500
