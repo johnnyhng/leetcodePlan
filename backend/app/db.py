@@ -18,10 +18,12 @@ if client:
     db = client.get_database() # The database name is part of the MONGO_URL
     schedules_collection = db.schedules
     progress_collection = db.progress
+    notes_collection = db.notes
 else:
     db = None
     schedules_collection = None
     progress_collection = None
+    notes_collection = None
 
 def init_db_indexes():
     """
@@ -34,3 +36,7 @@ def init_db_indexes():
     if progress_collection is not None:
         progress_collection.create_index("userId", unique=True)
         print("Index on progress.userId created/ensured.")
+
+    if notes_collection is not None:
+        notes_collection.create_index("day", unique=True)
+        print("Index on notes.day created/ensured.")

@@ -19,7 +19,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY frontend ./
 
 # Build the Next.js application
-RUN corepack enable && pnpm build
+RUN corepack enable && pnpm add @next/swc-linux-x64-musl && pnpm build
 
 # Stage 3: Production image
 FROM node:20-alpine AS run

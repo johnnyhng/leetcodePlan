@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import UploadNote from '../components/notes/UploadNote';
+import ViewNote from '../components/notes/ViewNote';
 
 // Define types for our data structures
 interface Problem {
@@ -145,6 +147,10 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+            <div className="mt-4">
+              <UploadNote day={day.globalDay} />
+              <ViewNote day={day.globalDay} />
+            </div>
           </div>
         ))}
       </div>
