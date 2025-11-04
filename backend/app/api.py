@@ -73,20 +73,32 @@ def get_note(day):
         return jsonify({"error": "Note not found"}), 404
     return jsonify(note)
 
+@api_bp.route("/notes/shared/<string:shared_id>", methods=["GET"])
+def get_shared_note(shared_id):
+    """Gets a note by its shared ID."""
+    note = notes_model.get_note_by_shared_id(shared_id)
+    if not note:
+        return jsonify({"error": "Note not found"}), 404
+    return jsonify(note)
+
 @api_bp.route("/notes", methods=["POST"])
 def save_note():
     """
     Saves or updates a note.
-    Expects JSON body: { "day": 1, "html_content": "<h1>Hello</h1>" }
+    Expects JSON body: { "day": 1, "html_content": "<h1>Hello</h1>", "link": "http://example.com" }
     """
     data = request.get_json()
-    if not data or "day" not in data or "html_content" not in data:
-        return jsonify({"error": "Invalid request body"}), 400
+    if not data or "day" not in data:
+        return jsonify({"error": "Invalid request body, 'day' is required"}), 400
+
+    if "html_content" not in data and "link" not in data:
+        return jsonify({"error": "Invalid request body, 'html_content' or 'link' is required"}), 400
 
     day = data["day"]
-    html_content = data["html_content"]
+    html_content = data.get("html_content")
+    link = data.get("link")
 
-    success = notes_model.save_note(day, html_content)
+    success = notes_model.save_note(day, html_content, link)
 
     if success:
         return jsonify({"status": "success"}), 200

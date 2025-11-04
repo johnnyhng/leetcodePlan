@@ -4,6 +4,7 @@ import { useState } from "react";
 
 export default function UploadNote({ day }: { day: number }) {
   const [file, setFile] = useState<File | null>(null);
+  const [link, setLink] = useState<string>("");
   const [message, setMessage] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -12,21 +13,37 @@ export default function UploadNote({ day }: { day: number }) {
     }
   };
 
+  const handleLinkChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLink(e.target.value);
+  };
+
   const handleSubmit = async () => {
-    if (!file) {
-      setMessage("Please select a file");
+    if (!file && !link) {
+      setMessage("Please select a file or enter a link");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const html_content = e.target?.result;
+    let html_content: string | ArrayBuffer | null = null;
+
+    const sendRequest = async () => {
+      const body: {
+        day: number;
+        html_content?: string | ArrayBuffer | null;
+        link?: string;
+      } = { day };
+      if (html_content) {
+        body.html_content = html_content;
+      }
+      if (link) {
+        body.link = link;
+      }
+
       const response = await fetch("/api/notes", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ day, html_content }),
+        body: JSON.stringify(body),
       });
 
       if (response.ok) {
@@ -35,12 +52,28 @@ export default function UploadNote({ day }: { day: number }) {
         setMessage("Failed to upload note");
       }
     };
-    reader.readAsText(file);
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        html_content = e.target?.result || null;
+        await sendRequest();
+      };
+      reader.readAsText(file);
+    } else {
+      await sendRequest();
+    }
   };
 
   return (
     <div>
       <input type="file" accept=".html" onChange={handleFileChange} />
+      <input
+        type="text"
+        value={link}
+        onChange={handleLinkChange}
+        placeholder="Or enter a link"
+      />
       <button onClick={handleSubmit}>Upload Note</button>
       {message && <p>{message}</p>}
     </div>
